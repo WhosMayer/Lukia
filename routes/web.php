@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GoalController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +20,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/salir', [AuthController::class, 'logout'])->name('logout');
     Route::get('/panel', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/presupuestos', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::post('/presupuestos', [BudgetController::class, 'store'])->name('budgets.store');
+    Route::delete('/presupuestos/{id}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+    Route::get('/metas', [GoalController::class, 'index'])->name('goals.index');
+    Route::post('/metas', [GoalController::class, 'store'])->name('goals.store');
+    Route::patch('/metas/{id}/aportes', [GoalController::class, 'contribute'])->name('goals.contribute');
+    Route::delete('/metas/{id}', [GoalController::class, 'destroy'])->name('goals.destroy');
     Route::post('/categorias', [CategoryController::class, 'store'])->name('categories.store');
     Route::post('/movimientos', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('/movimientos/{id}/editar', [TransactionController::class, 'edit'])->name('transactions.edit');

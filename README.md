@@ -10,6 +10,8 @@ Lukia permite registrar ingresos y gastos, organizar movimientos por categorías
 - Categorías personales.
 - Creación, edición y eliminación de ingresos y gastos.
 - Filtro y resumen financiero mensual.
+- Presupuestos mensuales por categoría.
+- Metas de ahorro con registro de aportes.
 - Paginación de movimientos.
 - Protección de los datos entre cuentas.
 - Interfaz adaptable en español.
@@ -27,23 +29,29 @@ Lukia permite registrar ingresos y gastos, organizar movimientos por categorías
 app/
 ├── Http/Controllers/
 │   ├── AuthController.php
+│   ├── BudgetController.php
 │   ├── CategoryController.php
 │   ├── DashboardController.php
+│   ├── GoalController.php
 │   └── TransactionController.php
 └── Models/
     ├── User.php
     ├── Category.php
+    ├── Budget.php
+    ├── Goal.php
     └── Transaction.php
 
 resources/views/
 ├── auth.blade.php
+├── budgets.blade.php
 ├── edit.blade.php
+├── goals.blade.php
 ├── layout.blade.php
 ├── panel.blade.php
 └── transaction-form.blade.php
 ```
 
-Los modelos utilizan relaciones de Eloquent para representar los usuarios, sus categorías y sus movimientos. Los controladores separan la autenticación, el panel financiero, las categorías y las transacciones.
+Los modelos utilizan relaciones de Eloquent para representar los usuarios, sus categorías, movimientos, presupuestos y metas. Los controladores separan la autenticación y cada módulo financiero.
 
 ## Instalación local
 
@@ -56,12 +64,11 @@ composer install
 Copy-Item .env.example .env
 php artisan key:generate
 php artisan migrate
-php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-4. Abre [http://127.0.0.1:8000](http://127.0.0.1:8000) y crea una cuenta.
+4. Si el proyecto está en `C:\xampp\htdocs\Lukia`, abre [http://localhost/Lukia/public](http://localhost/Lukia/public). También puedes ejecutar `php artisan serve` y abrir la dirección que muestre la terminal.
 
-La configuración de ejemplo utiliza MySQL en `127.0.0.1:3306`, la base `lukia`, el usuario `root` y una contraseña vacía. Ajusta `.env` si tu instalación es diferente. Nunca publiques ese archivo.
+La configuración de ejemplo utiliza MySQL en `127.0.0.1:3306`, la base `lukia`, el usuario `root` y una contraseña vacía. En este computador, XAMPP usa el puerto `3307` porque otro servicio de MySQL ocupa el `3306`. Ajusta `.env` si tu instalación es diferente. Nunca publiques ese archivo.
 
 ## Pruebas
 
@@ -69,11 +76,10 @@ La configuración de ejemplo utiliza MySQL en `127.0.0.1:3306`, la base `lukia`,
 php artisan test
 ```
 
-La primera entrega cuenta con **8 pruebas y 49 verificaciones** sobre autenticación, privacidad, validación de montos, balance mensual, edición y eliminación de movimientos.
+Las pruebas cubren autenticación, separación de datos entre cuentas, validación de montos, balance mensual, movimientos, presupuestos y metas de ahorro.
 
 ## Próximas funciones
 
-- Presupuestos y metas de ahorro.
 - Gráficos comparativos.
 - Recuperación de contraseña.
 - Asistente de inteligencia artificial.

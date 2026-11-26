@@ -36,12 +36,33 @@ class DashboardController extends Controller
             ->orderBy('name')
             ->get();
 
+        $budgets = $request->user()->budgets()
+            ->whereDate('month', $start->toDateString())
+            ->get();
+        $budgetLimit = (int) $budgets->sum('amount_cents');
+        $budgetSpent = $budgets->isEmpty()
+            ? 0
+            : (int) (clone $query)
+                ->where('type', 'expense')
+                ->whereIn('category_id', $budgets->pluck('category_id'))
+                ->sum('amount_cents');
+
+        $goals = $request->user()->goals()->get();
+        $activeGoals = $goals->where(fn ($goal) => $goal->saved_cents < $goal->target_cents)->count();
+        $goalsSaved = (int) $goals->sum('saved_cents');
+        $goalsTarget = (int) $goals->sum('target_cents');
+
         return view('panel', compact(
             'month',
             'income',
             'expense',
             'transactions',
             'categories',
+            'budgetLimit',
+            'budgetSpent',
+            'activeGoals',
+            'goalsSaved',
+            'goalsTarget',
         ));
     }
 }
