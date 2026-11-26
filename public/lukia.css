@@ -36,7 +36,9 @@ a{color:var(--green)}
 .progress-bar{background:var(--green);border-radius:999px}
 
 /* Public and access pages */
-.public-body{background:#f7faf8}
+.public-body{background:#f4f6f3}
+.topbar{background:#fff;border-bottom:1px solid #dde5df}
+.auth-page{min-height:65vh}
 .public-nav{padding:18px 0;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}
 .public-nav .container{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .public-nav span{color:var(--muted);font-size:.9rem}

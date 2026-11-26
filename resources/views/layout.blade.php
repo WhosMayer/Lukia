@@ -38,9 +38,9 @@
         </div>
     </div>
 @else
-    <header class="public-nav"><div class="container"><a class="brand" href="{{ route('login') }}">lukia<span>●</span></a><span>Finanzas personales, más claras.</span></div></header>
-    <main id="contenido" class="container public-main">@yield('content')</main>
-    <footer class="container public-footer">Lukia · Proyecto académico de Mayer Gómez y Milton Muñoz</footer>
+    <header class="topbar"><div class="container d-flex justify-content-between align-items-center gap-3 py-3"><a class="brand" href="{{ route('login') }}">lukia<span>●</span></a><span class="small">Finanzas personales</span></div></header>
+    <main id="contenido" class="container py-5">@yield('content')</main>
+    <footer class="container pb-4 small text-secondary">Lukia · Proyecto académico de Mayer Gómez y Milton Muñoz</footer>
 @endauth
 
 <script src="{{ asset('lukia.js') }}?v={{ filemtime(public_path('lukia.js')) }}" defer></script>
