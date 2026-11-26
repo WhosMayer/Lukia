@@ -1,12 +1,12 @@
 @extends('layout')
 @section('title','Metas de ahorro')
 @section('content')
-<div class="mb-4"><span class="eyebrow">PLAN DE AHORRO</span><h1 class="mt-2">Metas</h1><p class="text-secondary mb-0">Define objetivos y registra cada aporte que realices.</p></div>
+<div class="page-heading"><div><span class="eyebrow">PLAN DE AHORRO</span><h1>Metas</h1><p>Define objetivos y registra cada aporte que realices.</p></div><a class="btn btn-dark" href="#nueva-meta">Nueva meta</a></div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><section class="surface p-4"><h2 class="h6">Objetivo total</h2><p class="h2 fw-bold mb-0">$ {{ number_format($totalTarget/100,2,',','.') }}</p><small>Suma de todas tus metas</small></section></div>
-    <div class="col-md-4"><section class="surface p-4 income"><h2 class="h6">Ahorrado</h2><p class="h2 fw-bold mb-0">$ {{ number_format($totalSaved/100,2,',','.') }}</p><small>Aportes registrados</small></section></div>
-    <div class="col-md-4"><section class="surface p-4 balance"><h2 class="h6">Por completar</h2><p class="h2 fw-bold mb-0">$ {{ number_format(max(0,$totalTarget-$totalSaved)/100,2,',','.') }}</p><small>Distancia hacia tus objetivos</small></section></div>
+    <div class="col-md-4"><section class="metric-card metric-balance"><div class="metric-icon">◎</div><div><span>Objetivo total</span><strong>$ {{ number_format($totalTarget/100,2,',','.') }}</strong><small>Suma de tus metas</small></div></section></div>
+    <div class="col-md-4"><section class="metric-card metric-income"><div class="metric-icon">↗</div><div><span>Ahorrado</span><strong>$ {{ number_format($totalSaved/100,2,',','.') }}</strong><small>Aportes registrados</small></div></section></div>
+    <div class="col-md-4"><section class="metric-card metric-expense"><div class="metric-icon">…</div><div><span>Por completar</span><strong>$ {{ number_format(max(0,$totalTarget-$totalSaved)/100,2,',','.') }}</strong><small>Distancia restante</small></div></section></div>
 </div>
 
 <div class="row g-4">
@@ -28,7 +28,7 @@
         @endif
     </section>
 
-    <section class="col-lg-4"><div class="surface p-4 sticky-card"><h2 class="h4 mb-3">Crear una meta</h2><form method="post" action="{{ route('goals.store') }}">@csrf
+    <section class="col-lg-4" id="nueva-meta"><div class="surface form-card sticky-card"><span class="eyebrow">NUEVO OBJETIVO</span><h2>Crear una meta</h2><p class="form-intro">Define un valor y registra tu ahorro inicial.</p><form method="post" action="{{ route('goals.store') }}">@csrf
         <label class="form-label" for="goal_name">Nombre</label><input class="form-control mb-3" id="goal_name" name="name" maxlength="100" value="{{ old('name') }}" placeholder="Por ejemplo, computador" required>
         <label class="form-label" for="target_amount">Valor objetivo en COP</label><input class="form-control mb-3" type="number" id="target_amount" name="target_amount" min="0.01" max="999999999.99" step="0.01" value="{{ old('target_amount') }}" required>
         <label class="form-label" for="initial_amount">Ahorro inicial <span class="text-secondary">(opcional)</span></label><input class="form-control mb-3" type="number" id="initial_amount" name="initial_amount" min="0" max="999999999.99" step="0.01" value="{{ old('initial_amount') }}">

@@ -13,6 +13,7 @@ Lukia permite registrar ingresos y gastos, organizar movimientos por categorías
 - Gráficos de ingresos, gastos y distribución por categoría.
 - Presupuestos mensuales por categoría.
 - Metas de ahorro con registro de aportes.
+- Recordatorios únicos o mensuales para registrar movimientos.
 - Paginación de movimientos.
 - Protección de los datos entre cuentas.
 - Interfaz adaptable en español.
@@ -34,12 +35,14 @@ app/
 │   ├── CategoryController.php
 │   ├── DashboardController.php
 │   ├── GoalController.php
+│   ├── ReminderController.php
 │   └── TransactionController.php
 └── Models/
     ├── User.php
     ├── Category.php
     ├── Budget.php
     ├── Goal.php
+    ├── Reminder.php
     └── Transaction.php
 
 resources/views/
@@ -49,10 +52,11 @@ resources/views/
 ├── goals.blade.php
 ├── layout.blade.php
 ├── panel.blade.php
+├── reminders.blade.php
 └── transaction-form.blade.php
 ```
 
-Los modelos utilizan relaciones de Eloquent para representar los usuarios, sus categorías, movimientos, presupuestos y metas. Los controladores separan la autenticación y cada módulo financiero.
+Los modelos utilizan relaciones de Eloquent para representar los usuarios, sus categorías, movimientos, presupuestos, metas y recordatorios. Los controladores separan la autenticación y cada módulo financiero.
 
 ## Instalación local
 

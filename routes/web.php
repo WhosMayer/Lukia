@@ -5,6 +5,7 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
+use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/metas', [GoalController::class, 'store'])->name('goals.store');
     Route::patch('/metas/{id}/aportes', [GoalController::class, 'contribute'])->name('goals.contribute');
     Route::delete('/metas/{id}', [GoalController::class, 'destroy'])->name('goals.destroy');
+    Route::get('/recordatorios', [ReminderController::class, 'index'])->name('reminders.index');
+    Route::post('/recordatorios', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::delete('/recordatorios/{id}', [ReminderController::class, 'destroy'])->name('reminders.destroy');
     Route::post('/categorias', [CategoryController::class, 'store'])->name('categories.store');
     Route::post('/movimientos', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('/movimientos/{id}/editar', [TransactionController::class, 'edit'])->name('transactions.edit');

@@ -17,3 +17,18 @@ document.querySelectorAll('[data-notice]').forEach(notice => {
     notice.addEventListener('mouseleave', startTimer);
     startTimer();
 });
+
+const sidebar = document.querySelector('[data-sidebar]');
+const menuButton = document.querySelector('[data-sidebar-open]');
+
+const setSidebar = open => {
+    document.body.classList.toggle('sidebar-open', open);
+    menuButton?.setAttribute('aria-expanded', open ? 'true' : 'false');
+};
+
+menuButton?.addEventListener('click', () => setSidebar(true));
+document.querySelectorAll('[data-sidebar-close]').forEach(button => button.addEventListener('click', () => setSidebar(false)));
+sidebar?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setSidebar(false)));
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setSidebar(false);
+});

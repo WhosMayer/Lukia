@@ -26,4 +26,9 @@ class Category extends Model
     {
         return $this->hasMany(Budget::class);
     }
+
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(Reminder::class);
+    }
 }

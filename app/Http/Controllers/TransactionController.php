@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Transaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -12,7 +13,35 @@ class TransactionController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
-        $request->user()->transactions()->create($this->validatedData($request));
+        $data = $this->validatedData($request);
+        $reminderId = $data['reminder_id'] ?? null;
+        unset($data['reminder_id']);
+
+        DB::transaction(function () use ($request, $data, $reminderId) {
+            $request->user()->transactions()->create($data);
+
+            if (! $reminderId) {
+                return;
+            }
+
+            $reminder = $request->user()->reminders()
+                ->whereNull('completed_at')
+                ->lockForUpdate()
+                ->findOrFail($reminderId);
+
+            $reminder->update(['completed_at' => now()]);
+
+            if ($reminder->frequency === 'monthly') {
+                $request->user()->reminders()->create([
+                    'category_id' => $reminder->category_id,
+                    'title' => $reminder->title,
+                    'type' => $reminder->type,
+                    'amount_cents' => $reminder->amount_cents,
+                    'due_date' => $reminder->due_date->copy()->addMonthNoOverflow(),
+                    'frequency' => 'monthly',
+                ]);
+            }
+        });
 
         return redirect()->route('dashboard', [
             'month' => substr((string) $request->string('date'), 0, 7),
@@ -66,6 +95,11 @@ class TransactionController extends Controller
             'amount' => ['required', 'regex:/^\d{1,9}(\.\d{1,2})?$/', 'numeric', 'min:0.01'],
             'date' => ['required', 'date_format:Y-m-d'],
             'description' => ['nullable', 'string', 'max:200'],
+            'reminder_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('reminders', 'id')->where('user_id', $request->user()->id),
+            ],
         ]);
 
         [$whole, $fraction] = array_pad(explode('.', (string) $data['amount']), 2, '');

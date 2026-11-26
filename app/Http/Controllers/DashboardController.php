@@ -76,6 +76,24 @@ class DashboardController extends Controller
             ->orderBy('name')
             ->get();
 
+        $prefillReminder = null;
+        if ($request->filled('reminder')) {
+            $prefillReminder = $request->user()->reminders()
+                ->whereNull('completed_at')
+                ->findOrFail((int) $request->input('reminder'));
+        }
+
+        $upcomingReminders = $request->user()->reminders()
+            ->with('category')
+            ->whereNull('completed_at')
+            ->orderBy('due_date')
+            ->limit(4)
+            ->get();
+        $overdueReminders = $request->user()->reminders()
+            ->whereNull('completed_at')
+            ->whereDate('due_date', '<', today())
+            ->count();
+
         $budgets = $request->user()->budgets()
             ->whereDate('month', $start->toDateString())
             ->get();
@@ -101,6 +119,9 @@ class DashboardController extends Controller
             'categorySeries',
             'transactions',
             'categories',
+            'prefillReminder',
+            'upcomingReminders',
+            'overdueReminders',
             'budgetLimit',
             'budgetSpent',
             'activeGoals',
