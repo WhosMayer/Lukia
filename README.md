@@ -10,6 +10,7 @@ Lukia permite registrar ingresos y gastos, organizar movimientos por categorías
 - Categorías personales.
 - Creación, edición y eliminación de ingresos y gastos.
 - Filtro y resumen financiero mensual.
+- Gráficos de ingresos, gastos y distribución por categoría.
 - Presupuestos mensuales por categoría.
 - Metas de ahorro con registro de aportes.
 - Paginación de movimientos.
@@ -80,6 +81,5 @@ Las pruebas cubren autenticación, separación de datos entre cuentas, validaci�
 
 ## Próximas funciones
 
-- Gráficos comparativos.
 - Recuperación de contraseña.
 - Asistente de inteligencia artificial.

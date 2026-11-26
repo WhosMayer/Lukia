@@ -24,6 +24,46 @@ class DashboardController extends Controller
         $income = (int) (clone $query)->where('type', 'income')->sum('amount_cents');
         $expense = (int) (clone $query)->where('type', 'expense')->sum('amount_cents');
 
+        $chartStart = $start->copy()->subMonths(5)->startOfMonth();
+        $chartTransactions = Transaction::query()
+            ->whereBelongsTo($request->user())
+            ->whereBetween('date', [$chartStart->toDateString(), $end->toDateString()])
+            ->get(['date', 'type', 'amount_cents'])
+            ->groupBy(fn (Transaction $transaction) => $transaction->date->format('Y-m'));
+
+        $monthlySeries = collect(range(5, 0))->map(function (int $monthsAgo) use ($start, $chartTransactions) {
+            $date = $start->copy()->subMonths($monthsAgo);
+            $items = $chartTransactions->get($date->format('Y-m'), collect());
+
+            return [
+                'key' => $date->format('Y-m'),
+                'label' => ucfirst($date->locale('es')->translatedFormat('M')),
+                'income' => (int) $items->where('type', 'income')->sum('amount_cents'),
+                'expense' => (int) $items->where('type', 'expense')->sum('amount_cents'),
+            ];
+        });
+        $monthlyMax = max(1, (int) $monthlySeries
+            ->flatMap(fn (array $item) => [$item['income'], $item['expense']])
+            ->max());
+
+        $categorySeries = (clone $query)
+            ->where('type', 'expense')
+            ->with('category')
+            ->get()
+            ->groupBy('category_id')
+            ->map(function ($items) use ($expense) {
+                $total = (int) $items->sum('amount_cents');
+
+                return [
+                    'name' => $items->first()->category->name,
+                    'total' => $total,
+                    'share' => $expense > 0 ? (int) round(($total / $expense) * 100) : 0,
+                ];
+            })
+            ->sortByDesc('total')
+            ->take(6)
+            ->values();
+
         $transactions = (clone $query)
             ->with('category')
             ->orderByDesc('date')
@@ -56,6 +96,9 @@ class DashboardController extends Controller
             'month',
             'income',
             'expense',
+            'monthlySeries',
+            'monthlyMax',
+            'categorySeries',
             'transactions',
             'categories',
             'budgetLimit',
