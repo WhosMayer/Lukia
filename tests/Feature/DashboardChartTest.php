@@ -10,7 +10,7 @@ class DashboardChartTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_builds_monthly_and_category_charts(): void
+    public function test_dashboard_builds_monthly_chart_and_recent_activity(): void
     {
         $user = User::factory()->create();
         $category = $user->categories()->create(['name' => 'Transporte']);
@@ -34,7 +34,7 @@ class DashboardChartTest extends TestCase
             ->get('/panel?month=2026-11')
             ->assertOk()
             ->assertSee('Ingresos y gastos')
-            ->assertSee('Gastos por categoría')
+            ->assertSee('Últimos movimientos')
             ->assertSee('Transporte')
             ->assertSee('50.000,00')
             ->assertViewHas('monthlySeries', fn ($series) =>

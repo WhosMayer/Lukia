@@ -1,13 +1,31 @@
 @extends('layout')
 @section('title',$register?'Crear cuenta':'Iniciar sesión')
 @section('content')
-<div class="row align-items-center g-5 auth-page"><section class="col-lg-7"><span class="eyebrow">UN ESPACIO PARA TUS FINANZAS</span><h1 class="display-3 fw-bold mt-3">Tu dinero.<br>Más claro.</h1><p class="lead text-secondary mt-4">Registra lo que recibes y lo que gastas.<br>Entiende tu mes, un movimiento a la vez.</p><p class="mt-4">Ingresos y gastos · Categorías · Balance mensual</p></section>
-<section class="col-lg-5"><div class="surface p-4 p-md-5"><h2 class="h3">{{ $register?'Empieza con Lukia':'Qué bueno verte' }}</h2><p class="text-secondary">{{ $register?'Crea tu cuenta para organizar tus movimientos.':'Ingresa para consultar tus finanzas.' }}</p>
-<form method="post" action="{{ $register ? route('register') : route('login') }}">@csrf
-@if($register)<label class="form-label" for="name">Nombre</label><input class="form-control mb-3" id="name" name="name" value="{{ old('name') }}" required maxlength="80" autocomplete="name">@endif
-<label class="form-label" for="email">Correo electrónico</label><input class="form-control mb-3" type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email">
-<label class="form-label" for="password">Contraseña</label><input class="form-control mb-3" type="password" id="password" name="password" required @if($register) minlength="8" aria-describedby="password-help" @endif autocomplete="{{ $register?'new-password':'current-password' }}">
-@if($register)<p id="password-help" class="small text-secondary">Usa al menos 8 caracteres.</p><label class="form-label" for="password_confirmation">Repite tu contraseña</label><input class="form-control mb-3" type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password">@endif
-<button class="btn btn-primary w-100 mt-2">{{ $register?'Crear mi cuenta':'Iniciar sesión' }}</button></form>
-<p class="small mt-4 mb-0">{{ $register?'¿Ya tienes cuenta?':'¿Primera vez aquí?' }} <a href="{{ $register ? route('login') : route('register') }}">{{ $register?'Inicia sesión':'Crea tu cuenta' }}</a></p></div></section></div>
+<div class="access-scene">
+    <div class="access-card">
+        <section class="access-form-side">
+            <a class="access-brand" href="{{ route('login') }}">lukia<span>●</span></a>
+            <div class="access-copy">
+                <h1>{{ $register ? 'Crea tu espacio financiero' : 'Bienvenido a tu espacio financiero' }}</h1>
+                @if($register)<p>Organiza tus movimientos y empieza a entender mejor tu dinero.</p>@endif
+            </div>
+            <form class="access-form" method="post" action="{{ $register ? route('register') : route('login') }}">@csrf
+                @if($register)<label for="name">Nombre</label><input id="name" name="name" value="{{ old('name') }}" required maxlength="80" autocomplete="name">@endif
+                <label for="email">Correo electrónico</label><input type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email">
+                <label for="password">Contraseña</label><input type="password" id="password" name="password" required @if($register) minlength="8" aria-describedby="password-help" @endif autocomplete="{{ $register?'new-password':'current-password' }}">
+                @if($register)<small id="password-help">Usa al menos 8 caracteres.</small><label for="password_confirmation">Repite tu contraseña</label><input type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password">@endif
+                <button>{{ $register ? 'Crear mi cuenta' : 'Iniciar sesión' }}</button>
+            </form>
+            <a class="access-switch" href="{{ $register ? route('login') : route('register') }}">{{ $register ? 'Ya tengo una cuenta' : 'Crear una cuenta' }}</a>
+        </section>
+
+        <section class="access-visual" aria-label="Resumen visual de las funciones de Lukia">
+            <div class="access-slogan">Tus finanzas, más claras</div>
+            <div class="visual-blob blob-one"></div><div class="visual-blob blob-two"></div>
+            <article class="floating-finance balance-preview"><span>Balance mensual</span><strong>$450.000</strong><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+            <article class="floating-finance expense-preview"><div><span class="preview-icon">↘</span><span>Gastos</span></div><strong>$230.000</strong><div class="preview-progress"><i></i></div></article>
+            <article class="floating-finance budget-preview"><div><span class="preview-icon target">◎</span><span>Presupuestos</span></div><div class="budget-lines"><i></i><i></i><i></i><i></i></div></article>
+        </section>
+    </div>
+</div>
 @endsection

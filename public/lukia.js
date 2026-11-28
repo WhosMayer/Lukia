@@ -32,3 +32,7 @@ sidebar?.querySelectorAll('a').forEach(link => link.addEventListener('click', ()
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape') setSidebar(false);
 });
+
+document.querySelector('.month-picker input')?.addEventListener('change', event => {
+    event.currentTarget.form?.requestSubmit();
+});

@@ -46,11 +46,13 @@ class DashboardController extends Controller
             ->flatMap(fn (array $item) => [$item['income'], $item['expense']])
             ->max());
 
-        $categorySeries = (clone $query)
+        $expenseGroups = (clone $query)
             ->where('type', 'expense')
             ->with('category')
             ->get()
-            ->groupBy('category_id')
+            ->groupBy('category_id');
+
+        $categorySeries = $expenseGroups
             ->map(function ($items) use ($expense) {
                 $total = (int) $items->sum('amount_cents');
 
@@ -95,6 +97,7 @@ class DashboardController extends Controller
             ->count();
 
         $budgets = $request->user()->budgets()
+            ->with('category')
             ->whereDate('month', $start->toDateString())
             ->get();
         $budgetLimit = (int) $budgets->sum('amount_cents');
@@ -105,10 +108,35 @@ class DashboardController extends Controller
                 ->whereIn('category_id', $budgets->pluck('category_id'))
                 ->sum('amount_cents');
 
+        $budgetOverview = $budgets
+            ->sortByDesc('amount_cents')
+            ->take(3)
+            ->map(function ($budget) use ($expenseGroups) {
+                $spent = (int) $expenseGroups->get($budget->category_id, collect())->sum('amount_cents');
+
+                return [
+                    'name' => $budget->category->name,
+                    'spent' => $spent,
+                    'limit' => $budget->amount_cents,
+                    'progress' => $budget->amount_cents > 0
+                        ? min(100, (int) round(($spent / $budget->amount_cents) * 100))
+                        : 0,
+                ];
+            })
+            ->values();
+
         $goals = $request->user()->goals()->get();
         $activeGoals = $goals->where(fn ($goal) => $goal->saved_cents < $goal->target_cents)->count();
         $goalsSaved = (int) $goals->sum('saved_cents');
         $goalsTarget = (int) $goals->sum('target_cents');
+        $featuredGoal = $goals
+            ->sortBy(fn ($goal) => $goal->saved_cents >= $goal->target_cents ? 1 : 0)
+            ->first();
+        if ($featuredGoal) {
+            $featuredGoal->setAttribute('progress', $featuredGoal->target_cents > 0
+                ? min(100, (int) round(($featuredGoal->saved_cents / $featuredGoal->target_cents) * 100))
+                : 0);
+        }
 
         return view('panel', compact(
             'month',
@@ -124,9 +152,11 @@ class DashboardController extends Controller
             'overdueReminders',
             'budgetLimit',
             'budgetSpent',
+            'budgetOverview',
             'activeGoals',
             'goalsSaved',
             'goalsTarget',
+            'featuredGoal',
         ));
     }
 }
