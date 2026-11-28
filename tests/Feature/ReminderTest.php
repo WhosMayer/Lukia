@@ -32,7 +32,7 @@ class ReminderTest extends TestCase
             ->assertSee('Pagar arriendo')
             ->assertSee('850.000,00');
 
-        $this->get('/panel?month=2027-01&reminder='.$reminder->id)
+        $this->get('/movimientos/nuevo?reminder='.$reminder->id)
             ->assertOk()
             ->assertSee('Movimiento preparado')
             ->assertSee('Pagar arriendo');
@@ -91,7 +91,7 @@ class ReminderTest extends TestCase
         $this->actingAs($other)->get('/recordatorios')
             ->assertOk()
             ->assertDontSee('Dato reservado');
-        $this->get('/panel?reminder='.$reminder->id)->assertNotFound();
+        $this->get('/movimientos/nuevo?reminder='.$reminder->id)->assertNotFound();
         $this->delete('/recordatorios/'.$reminder->id)->assertNotFound();
         $this->post('/movimientos', [
             'type' => 'expense',
@@ -106,5 +106,6 @@ class ReminderTest extends TestCase
     {
         $this->get('/recordatorios')->assertRedirect('/login');
         $this->post('/recordatorios', [])->assertRedirect('/login');
+        $this->get('/movimientos/nuevo')->assertRedirect('/login');
     }
 }

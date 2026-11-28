@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/recordatorios', [ReminderController::class, 'store'])->name('reminders.store');
     Route::delete('/recordatorios/{id}', [ReminderController::class, 'destroy'])->name('reminders.destroy');
     Route::post('/categorias', [CategoryController::class, 'store'])->name('categories.store');
+    Route::get('/movimientos/nuevo', [TransactionController::class, 'create'])->name('transactions.create');
     Route::post('/movimientos', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('/movimientos/{id}/editar', [TransactionController::class, 'edit'])->name('transactions.edit');
     Route::put('/movimientos/{id}', [TransactionController::class, 'update'])->name('transactions.update');

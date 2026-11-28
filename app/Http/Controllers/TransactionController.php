@@ -11,6 +11,20 @@ use Illuminate\View\View;
 
 class TransactionController extends Controller
 {
+    public function create(Request $request): View
+    {
+        $categories = $request->user()->categories()->orderBy('name')->get();
+        $prefillReminder = null;
+
+        if ($request->filled('reminder')) {
+            $prefillReminder = $request->user()->reminders()
+                ->whereNull('completed_at')
+                ->findOrFail((int) $request->input('reminder'));
+        }
+
+        return view('create', compact('categories', 'prefillReminder'));
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatedData($request);

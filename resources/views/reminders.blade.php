@@ -28,7 +28,7 @@
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><span class="type-pill {{ $reminder->type }}">{{ $reminder->type === 'income' ? 'Ingreso' : 'Gasto' }}</span>@if($reminder->frequency === 'monthly')<span class="soft-badge">Mensual</span>@endif @if($isOverdue)<span class="overdue-label">Vencido</span>@endif</div>
                                 <h3>{{ $reminder->title }}</h3><p>{{ $reminder->category->name }} · $ {{ number_format($reminder->amount_cents/100,2,',','.') }}</p>
                             </div>
-                            <div class="reminder-actions"><a class="btn btn-primary btn-sm" href="{{ route('dashboard',['month'=>$reminder->due_date->format('Y-m'),'reminder'=>$reminder->id]) }}">Registrar movimiento</a><form method="post" action="{{ route('reminders.destroy',$reminder) }}" data-confirm="¿Eliminar este recordatorio?">@csrf @method('DELETE')<button class="btn btn-link btn-sm text-danger">Eliminar</button></form></div>
+                            <div class="reminder-actions"><a class="btn btn-primary btn-sm" href="{{ route('transactions.create',['reminder'=>$reminder->id]) }}">Registrar movimiento</a><form method="post" action="{{ route('reminders.destroy',$reminder) }}" data-confirm="¿Eliminar este recordatorio?">@csrf @method('DELETE')<button class="btn btn-link btn-sm text-danger">Eliminar</button></form></div>
                         </article>
                     @endforeach
                 </div>
