@@ -37,6 +37,7 @@ class DashboardChartTest extends TestCase
             ->assertSee('Últimos movimientos')
             ->assertSee('Transporte')
             ->assertSee('50.000,00')
+            ->assertSee('Oct. · Ingresos: $ 200.000,00', false)
             ->assertViewHas('monthlySeries', fn ($series) =>
                 $series->contains(fn ($item) => $item['key'] === '2026-10' && $item['income'] === 20000000)
             );
@@ -61,5 +62,16 @@ class DashboardChartTest extends TestCase
             ->assertOk()
             ->assertDontSee('Gasto privado')
             ->assertDontSee('Solo del propietario');
+    }
+
+    public function test_empty_dashboard_shows_chart_empty_state_without_bars(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/panel?month=2026-11')
+            ->assertOk()
+            ->assertSee('Sin datos para mostrar')
+            ->assertDontSee('data-chart-bar', false);
     }
 }

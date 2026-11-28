@@ -45,6 +45,9 @@ class DashboardController extends Controller
         $monthlyMax = max(1, (int) $monthlySeries
             ->flatMap(fn (array $item) => [$item['income'], $item['expense']])
             ->max());
+        $hasChartData = $monthlySeries->contains(fn (array $item) =>
+            $item['income'] > 0 || $item['expense'] > 0
+        );
 
         $expenseGroups = (clone $query)
             ->where('type', 'expense')
@@ -144,6 +147,7 @@ class DashboardController extends Controller
             'expense',
             'monthlySeries',
             'monthlyMax',
+            'hasChartData',
             'categorySeries',
             'transactions',
             'categories',
