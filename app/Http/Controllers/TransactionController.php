@@ -3,14 +3,60 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TransactionController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $filters = $this->validatedFilters($request);
+        $query = $this->filteredQuery($request, $filters);
+        $income = (int) (clone $query)->where('type', 'income')->sum('amount_cents');
+        $expense = (int) (clone $query)->where('type', 'expense')->sum('amount_cents');
+        $transactions = $query->paginate(12)->withQueryString();
+        $categories = $request->user()->categories()->orderBy('name')->get();
+
+        return view('transactions', compact(
+            'transactions',
+            'categories',
+            'filters',
+            'income',
+            'expense',
+        ));
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $filters = $this->validatedFilters($request);
+        $transactions = $this->filteredQuery($request, $filters)->get();
+        $filename = 'lukia-movimientos-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($transactions) {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, ['Fecha', 'Tipo', 'Categoría', 'Descripción', 'Valor COP'], ';');
+
+            foreach ($transactions as $transaction) {
+                fputcsv($output, [
+                    $transaction->date->format('Y-m-d'),
+                    $transaction->type === 'income' ? 'Ingreso' : 'Gasto',
+                    $transaction->category->name,
+                    $transaction->description ?: '',
+                    number_format($transaction->amount_cents / 100, 2, ',', '.'),
+                ], ';');
+            }
+
+            fclose($output);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     public function create(Request $request): View
     {
         $categories = $request->user()->categories()->orderBy('name')->get();
@@ -92,6 +138,43 @@ class TransactionController extends Controller
     private function ownedTransaction(Request $request, int $id): Transaction
     {
         return $request->user()->transactions()->findOrFail($id);
+    }
+
+    /** @return array<string, mixed> */
+    private function validatedFilters(Request $request): array
+    {
+        return $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', Rule::in(['income', 'expense'])],
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->where('user_id', $request->user()->id),
+            ],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+        ]);
+    }
+
+    /** @param array<string, mixed> $filters */
+    private function filteredQuery(Request $request, array $filters): Builder|HasMany
+    {
+        return $request->user()->transactions()
+            ->with('category')
+            ->when($filters['q'] ?? null, function (Builder $query, string $search) {
+                $query->where(function (Builder $inner) use ($search) {
+                    $inner->where('description', 'like', '%'.$search.'%')
+                        ->orWhereHas('category', fn (Builder $category) =>
+                            $category->where('name', 'like', '%'.$search.'%')
+                        );
+                });
+            })
+            ->when($filters['type'] ?? null, fn (Builder $query, string $type) => $query->where('type', $type))
+            ->when($filters['category_id'] ?? null, fn (Builder $query, int|string $category) => $query->where('category_id', $category))
+            ->when($filters['date_from'] ?? null, fn (Builder $query, string $date) => $query->whereDate('date', '>=', $date))
+            ->when($filters['date_to'] ?? null, fn (Builder $query, string $date) => $query->whereDate('date', '<=', $date))
+            ->latest('date')
+            ->latest('id');
     }
 
     /**

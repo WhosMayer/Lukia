@@ -42,6 +42,28 @@ class ReminderController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $data = $this->validatedData($request);
+        $data['amount_cents'] = $this->toCents($data['amount']);
+        unset($data['amount']);
+        $request->user()->reminders()->create($data);
+
+        return redirect()->route('reminders.index')->with('status', 'Recordatorio creado.');
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $reminder = $request->user()->reminders()->whereNull('completed_at')->findOrFail($id);
+        $data = $this->validatedData($request);
+        $data['amount_cents'] = $this->toCents($data['amount']);
+        unset($data['amount']);
+        $reminder->update($data);
+
+        return back()->with('status', 'Recordatorio actualizado.');
+    }
+
+    /** @return array<string, mixed> */
+    private function validatedData(Request $request): array
+    {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:100'],
             'type' => ['required', Rule::in(['income', 'expense'])],
@@ -55,16 +77,9 @@ class ReminderController extends Controller
             'frequency' => ['required', Rule::in(['once', 'monthly'])],
         ]);
 
-        $request->user()->reminders()->create([
-            'title' => $data['title'],
-            'type' => $data['type'],
-            'category_id' => (int) $data['category_id'],
-            'amount_cents' => $this->toCents($data['amount']),
-            'due_date' => $data['due_date'],
-            'frequency' => $data['frequency'],
-        ]);
+        $data['category_id'] = (int) $data['category_id'];
 
-        return redirect()->route('reminders.index')->with('status', 'Recordatorio creado.');
+        return $data;
     }
 
     public function destroy(Request $request, int $id): RedirectResponse

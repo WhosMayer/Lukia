@@ -33,6 +33,20 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Escape') setSidebar(false);
 });
 
+document.querySelector('[data-print-report]')?.addEventListener('click', () => window.print());
+
+const assistantInput = document.querySelector('#assistant_message');
+document.querySelectorAll('[data-assistant-suggestion]').forEach(button => {
+    button.addEventListener('click', () => {
+        if (!assistantInput || assistantInput.disabled) return;
+        assistantInput.value = button.dataset.assistantSuggestion || '';
+        assistantInput.focus();
+    });
+});
+
+const assistantMessages = document.querySelector('.assistant-messages');
+if (assistantMessages) assistantMessages.scrollTop = assistantMessages.scrollHeight;
+
 document.querySelector('.month-picker input')?.addEventListener('change', event => {
     event.currentTarget.form?.requestSubmit();
 });
