@@ -67,8 +67,8 @@ class DemoSeeder extends Seeder
             $month = $today->copy()->startOfMonth()->subMonthsNoOverflow($offset);
             $factor = [3 => 0.92, 2 => 1.08, 1 => 0.97, 0 => 1.0][$offset];
             foreach ($monthly as [$day, $type, $category, $amount, $description]) {
-                $date = $month->copy()->day(min($day, $month->daysInMonth));
-                if ($date->greaterThan($today)) continue;
+                $effectiveDay = $offset === 0 ? min($day, $today->day) : min($day, $month->daysInMonth);
+                $date = $month->copy()->day($effectiveDay);
                 if ($category === 'Trabajos extra' && $offset % 2 === 1) continue;
                 $adjusted = $category === 'Salario' ? $amount : (int) round($amount * $factor / 1000) * 1000;
                 $user->transactions()->create([
