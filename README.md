@@ -7,6 +7,7 @@ Lukia permite registrar ingresos y gastos, organizar movimientos por categorías
 ## Funciones implementadas
 
 - Registro, inicio y cierre de sesión.
+- Recuperación de contraseña por correo con enlace de un solo uso.
 - Categorías personales.
 - Creación, edición y eliminación de ingresos y gastos.
 - Historial con búsqueda y filtros por tipo, categoría y fechas.
@@ -42,6 +43,7 @@ app/
 │   ├── CategoryController.php
 │   ├── DashboardController.php
 │   ├── GoalController.php
+│   ├── PasswordResetController.php
 │   ├── ProfileController.php
 │   ├── ReportController.php
 │   ├── ReminderController.php
@@ -59,15 +61,19 @@ resources/views/
 ├── auth.blade.php
 ├── budgets.blade.php
 ├── categories.blade.php
+├── create.blade.php
 ├── edit.blade.php
+├── forgot-password.blade.php
 ├── goals.blade.php
 ├── layout.blade.php
 ├── panel.blade.php
 ├── profile.blade.php
 ├── reminders.blade.php
 ├── reports.blade.php
+├── reset-password.blade.php
 ├── transactions.blade.php
-└── transaction-form.blade.php
+├── transaction-form.blade.php
+└── partials/access-visual.blade.php
 ```
 
 Los modelos utilizan relaciones de Eloquent para representar los usuarios, sus categorías, movimientos, presupuestos, metas y recordatorios. Los controladores separan la autenticación y cada módulo financiero.
@@ -89,9 +95,29 @@ php artisan migrate
 
 La configuración de ejemplo utiliza MySQL en `127.0.0.1:3306`, la base `lukia`, el usuario `root` y una contraseña vacía. En este computador, XAMPP usa el puerto `3307` porque otro servicio de MySQL ocupa el `3306`. Ajusta `.env` si tu instalación es diferente. Nunca publiques ese archivo.
 
+## Cuenta de demostración
+
+Para cargar una cuenta con cuatro meses de movimientos, presupuestos del mes, dos metas y tres recordatorios:
+
+```powershell
+php artisan db:seed --class=DemoSeeder
+```
+
+| Correo | Contraseña |
+| --- | --- |
+| `demo@lukia.test` | `LukiaDemo2026` |
+
+Las fechas se calculan al ejecutar el comando. Cada ejecución vuelve a crear solo la cuenta demo; las demás cuentas no se modifican.
+
+## Recuperación de contraseña
+
+La opción **¿Olvidaste tu contraseña?** envía un enlace que vence en 60 minutos. Lukia muestra el mismo mensaje exista o no la cuenta para no revelar qué correos están registrados.
+
+Con `MAIL_MAILER=log`, el correo se escribe en `storage/logs/laravel.log`. Para enviarlo con un servicio real se deben configurar las variables `MAIL_*` del archivo `.env`. `APP_URL` debe coincidir con la dirección donde se abre Lukia.
+
 ## Activar el asistente financiero
 
-La pantalla del asistente funciona sin exponer credenciales en el navegador. Para conectarla, agrega estos valores al archivo `.env` local:
+La pantalla del asistente funciona sin exponer credenciales en el navegador. Para conectarla, crea una clave en la plataforma de OpenAI y agrega estos valores al archivo `.env` local:
 
 ```env
 OPENAI_API_KEY=tu_clave_privada
@@ -112,7 +138,7 @@ Sin una clave configurada, Lukia muestra el asistente como pendiente de conexió
 php artisan test
 ```
 
-Las pruebas cubren autenticación, separación de datos entre cuentas, validación de montos, balance mensual, movimientos, filtros, exportación, presupuestos, metas, recordatorios, categorías, perfil, reportes y asistente financiero.
+Las pruebas cubren autenticación, recuperación de contraseña, datos de demostración, separación de datos entre cuentas, validación de montos, balance mensual, movimientos, filtros, exportación, presupuestos, metas, recordatorios, categorías, perfil, reportes y asistente financiero.
 
 ## Uso del reporte en PDF
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReminderController;
@@ -19,6 +20,10 @@ Route::middleware('guest')->group(function () {
     Route::view('/registro', 'auth', ['register' => true])->name('register');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
     Route::post('/registro', [AuthController::class, 'register'])->middleware('throttle:6,1');
+    Route::get('/recuperar', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/recuperar', [PasswordResetController::class, 'email'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/restablecer/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('/restablecer', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {

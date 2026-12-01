@@ -3,9 +3,9 @@
 ## Antes de presentar
 
 1. Iniciar Apache y MySQL desde XAMPP.
-2. Abrir `http://localhost/Lukia/public`.
-3. Iniciar sesión con una cuenta de demostración.
-4. Tener preparados al menos un ingreso, un gasto, un presupuesto, una meta y un recordatorio.
+2. Recargar los datos de ejemplo para que las fechas queden al día: `php artisan db:seed --class=DemoSeeder`.
+3. Abrir `http://localhost/Lukia/public`.
+4. Iniciar sesión con `demo@lukia.test` / `LukiaDemo2026`. La cuenta ya trae cuatro meses de movimientos, presupuestos del mes, dos metas y tres recordatorios.
 
 ## Recorrido recomendado
 
@@ -36,6 +36,8 @@ Seleccionar un año, explicar la comparación mensual y usar **Guardar como PDF*
 ### 7. Perfil y categorías
 
 Mostrar que el usuario puede cambiar sus datos, actualizar su contraseña y administrar categorías. Las categorías en uso no se pueden eliminar para evitar pérdida de información.
+
+Para la recuperación de contraseña, cerrar sesión y usar **¿Olvidaste tu contraseña?** en la pantalla de inicio. Si el correo no está configurado, el enlace se puede copiar desde `storage/logs/laravel.log`. Explicar que la respuesta es la misma exista o no la cuenta, para no revelar qué correos están registrados.
 
 ### 8. Asistente financiero
 

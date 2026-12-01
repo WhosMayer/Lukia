@@ -126,7 +126,7 @@ class CompletionTest extends TestCase
                 'output' => [[
                     'content' => [[
                         'type' => 'output_text',
-                        'text' => 'Tu balance mensual está en cero porque aún no tienes movimientos.',
+                        'text' => "Tu **balance mensual** está en cero.\n\n- Sin gastos registrados\n\n<script>alert('no')</script>",
                     ]],
                 ]],
             ]),
@@ -135,7 +135,10 @@ class CompletionTest extends TestCase
         $this->post('/asistente', ['message' => 'Resume mi mes'])
             ->assertRedirect('/asistente')
             ->assertSessionHasNoErrors();
-        $this->get('/asistente')->assertSee('Tu balance mensual está en cero');
+        $this->get('/asistente')
+            ->assertSee('<strong>balance mensual</strong>', false)
+            ->assertSee('<li>Sin gastos registrados</li>', false)
+            ->assertDontSee('<script>', false);
         Http::assertSentCount(1);
     }
 }

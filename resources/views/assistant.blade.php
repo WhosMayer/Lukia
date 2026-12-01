@@ -9,7 +9,14 @@
         <div class="assistant-messages" aria-live="polite">
             <article class="assistant-message assistant"><div>L</div><p>Hola, puedo ayudarte a entender tus ingresos, gastos, presupuestos y metas. Las recomendaciones son orientativas.</p></article>
             @foreach($history as $message)
-                <article class="assistant-message {{ $message['role'] === 'user' ? 'user' : 'assistant' }}"><div>{{ $message['role'] === 'user' ? mb_strtoupper(mb_substr(auth()->user()->name,0,1)) : 'L' }}</div><p>{{ $message['content'] }}</p></article>
+                <article class="assistant-message {{ $message['role'] === 'user' ? 'user' : 'assistant' }}">
+                    <div>{{ $message['role'] === 'user' ? mb_strtoupper(mb_substr(auth()->user()->name,0,1)) : 'L' }}</div>
+                    @if($message['role'] === 'user')
+                        <p>{{ $message['content'] }}</p>
+                    @else
+                        <div class="assistant-message-content">{!! Str::markdown($message['content'], ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>
+                    @endif
+                </article>
             @endforeach
         </div>
         <form class="assistant-composer" method="post" action="{{ route('assistant.chat') }}">@csrf<label class="visually-hidden" for="assistant_message">Escribe tu pregunta</label><textarea id="assistant_message" name="message" maxlength="500" rows="2" placeholder="Por ejemplo: ¿en qué categoría gasté más este mes?" required @disabled(!$isConfigured)>{{ old('message') }}</textarea><button class="btn btn-primary" @disabled(!$isConfigured)>Enviar</button></form>
