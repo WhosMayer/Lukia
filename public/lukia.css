@@ -7,6 +7,7 @@
     --deep:#0e302c;
     --deep-soft:#17423c;
     --green:#17765b;
+    --green-dark:color-mix(in srgb,var(--green) 80%,#000);
     --green-bright:#45c18b;
     --green-pale:#e7f7f0;
     --red:#b64c45;
@@ -26,7 +27,7 @@ a{color:var(--green)}
 .btn{min-height:44px;padding:.62rem 1rem;border-radius:11px;font-weight:700}
 .btn-sm{min-height:35px;padding:.35rem .7rem;border-radius:9px;font-size:.82rem}
 .btn-primary{background:var(--green);border-color:var(--green)}
-.btn-primary:hover,.btn-primary:focus{background:#105e48;border-color:#105e48}
+.btn-primary:hover,.btn-primary:focus{background:var(--green-dark);border-color:var(--green-dark)}
 .btn-dark{background:var(--deep);border-color:var(--deep)}
 .form-label{margin-bottom:.45rem;color:#334f49;font-size:.88rem;font-weight:700}
 .form-control,.form-select{min-height:46px;padding:.7rem .8rem;border:1px solid #cad9d3;border-radius:11px;background-color:#fbfcfc;color:var(--ink)}
@@ -323,11 +324,11 @@ a{color:var(--green)}
 .access-form label{margin:0 0 8px;color:#173f36;font-size:.96rem;font-weight:800}
 .access-form input{height:58px;margin-bottom:20px;padding:0 17px;border:1.5px solid #bfd3cb;border-radius:13px;background:#fff;color:var(--ink);font-size:1rem;outline:none}
 .access-form input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(23,118,91,.1)}
-.access-label-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.access-label-row a{margin-bottom:8px;color:#08704f;font-size:.9rem;font-weight:700}
+.access-label-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.access-label-row a{margin-bottom:8px;color:var(--green);font-size:.9rem;font-weight:700}
 .access-form small{margin:-13px 0 14px;color:var(--muted)}
-.access-form button{height:60px;margin-top:3px;border:0;border-radius:13px;background:linear-gradient(90deg,#08704f,#158563);color:#fff;font-size:1.15rem;font-weight:800;box-shadow:0 12px 25px rgba(20,128,93,.18)}
-.access-form button:hover{background:#075f45}
-.access-switch{align-self:flex-start;margin-top:18px;color:#08704f;font-size:1rem;font-weight:700}
+.access-form button{height:60px;margin-top:3px;border:0;border-radius:13px;background:linear-gradient(90deg,var(--green-dark),var(--green));color:#fff;font-size:1.15rem;font-weight:800;box-shadow:0 12px 25px color-mix(in srgb,var(--green) 18%,transparent)}
+.access-form button:hover{background:var(--green-dark)}
+.access-switch{align-self:flex-start;margin-top:18px;color:var(--green);font-size:1rem;font-weight:700}
 .access-visual{position:relative;overflow:hidden;background:linear-gradient(145deg,#f7fffb 0%,#d9f8eb 100%)}
 .access-slogan{position:absolute;z-index:3;top:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:80%;padding:12px 30px;border-radius:22px;background:rgba(207,244,229,.9);color:#063b30;font-size:clamp(1.6rem,2.6vw,2.55rem);font-weight:850;letter-spacing:-.04em}
 .visual-blob{position:absolute;border-radius:50%;filter:blur(.1px)}
